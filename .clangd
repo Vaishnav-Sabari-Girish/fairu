@@ -1,0 +1,5 @@
+CompileFlags:
+  Add:
+    - -std=c++23
+    - -xc++
+  Compiler: clang++          # or g++ if you prefer
