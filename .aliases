@@ -1,0 +1,3 @@
+[aliases]
+build_nob = "clang nob.c -o nob"
+clean = "rm -rf build/*; rm nob"
