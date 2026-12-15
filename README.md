@@ -1,4 +1,4 @@
-# `fairu`
+# `ファイル` (`fairu`)
 
 This is a terminal-based file manager I built to learn C++.
 
