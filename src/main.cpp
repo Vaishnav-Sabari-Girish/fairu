@@ -6,11 +6,13 @@
 
 namespace fs = std::filesystem;
 
-int main () {
+int main (int argc, char *argv[]) {
+
+    fs::path dir = argc > 1 ? argv[1] : ".";
     std::vector<fs::path> paths;
     std::error_code ec;
+    fs::directory_iterator it(dir, ec);
 
-    fs::directory_iterator it(".", ec);
 
     if (ec) {
         std::println("Error: {}", ec.message());
