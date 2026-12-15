@@ -1,5 +1,6 @@
 #include <filesystem>
 #include <algorithm>
+#include <system_error>
 #include <vector>
 #include <print>
 
@@ -7,8 +8,16 @@ namespace fs = std::filesystem;
 
 int main () {
     std::vector<fs::path> paths;
+    std::error_code ec;
 
-    for (const auto &entry: fs::directory_iterator(".")) {
+    fs::directory_iterator it(".", ec);
+
+    if (ec) {
+        std::println("Error: {}", ec.message());
+        return 1;
+    }
+
+    for (const auto &entry: it) {
         paths.push_back(entry.path());
     }
     std::ranges::sort(paths);
