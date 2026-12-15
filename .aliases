@@ -1,3 +1,5 @@
 [aliases]
+build = "./nob"
 build_nob = "clang nob.c -o nob"
-clean = "rm -rf build/*; rm nob"
+clean = "setopt rm_star_silent; rm -rf build/*; rm nob"
+run = "./build/fairu"
