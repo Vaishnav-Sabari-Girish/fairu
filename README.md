@@ -1,5 +1,8 @@
 # `ファイル` (`fairu`)
 
+> [!IMPORTANT]
+> Development happens on [Codeberg](https://codeberg.org/Vaishnav-Sabari-Girish/fairu) with a mirror in [GitHub](https://github.com/Vaishnav-Sabari-Girish/fairu)
+
 This is a terminal-based file manager I built to learn C++.
 
 
