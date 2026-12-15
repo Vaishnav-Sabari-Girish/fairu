@@ -4,10 +4,8 @@
 #include <system_error>
 #include <vector>
 #include <print>
+#include "version.hpp"
 
-#ifndef FAIRU_VERSION
-#define FAIRU_VERSION "dev"
-#endif // !FAIRU_VERSION
 
 namespace fs = std::filesystem;
 

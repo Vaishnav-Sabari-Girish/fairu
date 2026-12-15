@@ -1,0 +1,14 @@
+#pragma once
+
+#define FAIRU_VERSION_MAJOR 0
+#define FAIRU_VERSION_MINOR 1
+#define FAIRU_VERSION_PATCH 0
+
+#define FAIRU_STR_(x) #x
+#define FAIRU_STR(x)  FAIRU_STR_(x)
+
+#define FAIRU_VERSION \
+    FAIRU_STR(FAIRU_VERSION_MAJOR) "." \
+    FAIRU_STR(FAIRU_VERSION_MINOR) "." \
+    FAIRU_STR(FAIRU_VERSION_PATCH)
+
