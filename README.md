@@ -25,6 +25,13 @@ build
 run
 ```
 
+To check it's version
+
+```bash
+run --version 
+run -v
+```
+
 
 ### Normally
 
@@ -34,4 +41,11 @@ If you do not have `amoxide` installed then follow the below steps:
 clang -o nob nob.c
 ./nob
 ./build/fairu
+```
+
+To check it's version
+
+```bash
+./build/fairu --version
+./build/fairu -v
 ```
