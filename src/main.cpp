@@ -1,82 +1,124 @@
+#include <cctype>
 #include <cstddef>
 #include <filesystem>
 #include <algorithm>
+#include <fstream>
 #include <string>
 #include <string_view>
 #include <system_error>
 #include <vector>
 #include <print>
 #include "version.hpp"
-
+#include <fnmatch.h>
 
 namespace fs = std::filesystem;
 
-void display_tree(const fs::path &path) {
-    std::error_code ec;
-    auto it = fs::recursive_directory_iterator(path, fs::directory_options::skip_permission_denied, ec);
-    if (ec) {
-        std::println("Error: {}", ec.message());
-        return;
-    }
-
-    for(; it != fs::recursive_directory_iterator(); it.increment(ec)) {
-        std::string indent(static_cast<std::size_t>(it.depth()) * 4, ' ');
-        std::println("{}{}", indent, it -> path().filename().string());
-    }
-
-    if (ec) {
-        std::println("Error: {}", ec.message());
-        return;
-    }
-
-    return;
+bool is_ignored(const std::string &name, const std::vector<std::string> &patterns)
+{
+    return std::ranges::any_of(patterns, [&](const std::string &p) {
+        return fnmatch(p.c_str(), name.c_str(), 0) == 0;
+    });
 }
 
-void print_normal(const fs::path &path) {
+std::vector<std::string> load_patterns(const fs::path &root)
+{
+    std::vector<std::string> patterns{".git"};
+    std::ifstream file(root / ".gitignore");
+    std::string line;
+    while (std::getline(file, line)) {
+        while (!line.empty() && std::isspace(static_cast<unsigned char>(line.back())))
+            line.pop_back();
+
+        if (line.empty() || line.front() == '#' || line.front() == '!')
+            continue;
+        if (line.back() == '/')
+            line.pop_back();
+        if (!line.empty() && line.front() == '/')
+            line.erase(0, 1);
+        if (!line.empty())
+            patterns.push_back(line);
+    }
+    return patterns;
+}
+
+void display_tree(const fs::path &path, const std::vector<std::string> &patterns)
+{
+    std::error_code ec;
+    auto it = fs::recursive_directory_iterator(path, fs::directory_options::skip_permission_denied, ec);
+    while (it != fs::recursive_directory_iterator()) {
+        if (is_ignored(it->path().filename().string(), patterns)) {
+            if (it->is_directory())
+                it.disable_recursion_pending(); // Do not enter ignored directories
+            it.increment(ec);
+            if (ec)
+                break;
+            continue;
+        }
+
+        std::string indent(static_cast<std::size_t>(it.depth()) * 4, ' ');
+        std::println("{}{}", indent, it->path().filename().string());
+        it.increment(ec);
+        if (ec)
+            break;
+    }
+
+    if (ec) {
+        std::println("Error: {}", ec.message());
+        return;
+    }
+}
+
+void print_normal(const fs::path &path, const std::vector<std::string> &patterns)
+{
     std::error_code ec;
     std::vector<fs::path> paths;
     fs::directory_iterator it(path, ec);
 
-
     if (ec) {
         std::println("Error: {}", ec.message());
         return;
     }
 
-    for (const auto &entry: it) {
+    for (const auto &entry : it) {
+        if (is_ignored(entry.path().filename().string(), patterns))
+            continue;
         paths.push_back(entry.path());
     }
     std::ranges::sort(paths);
 
-    for (const auto &p: paths) {
+    for (const auto &p : paths) {
         std::println("{}", p.filename().string());
     }
-
 }
 
-int main (int argc, char *argv[]) {
-
+int main(int argc, char *argv[])
+{
     fs::path dir = ".";
-    bool tree = false;
+    bool tree = false, ignore = true;
     for (int i = 1; i < argc; ++i) {
         std::string_view arg = argv[i];
         if (arg == "--version" || arg == "-v") {
             std::println("fairu version: {}", FAIRU_VERSION);
             return 0;
         }
-        if (arg == "--tree") {
+        if (arg == "--tree" || arg == "-t") {
             tree = true;
+        } else if (arg == "--all" || arg == "-a") {
+            ignore = false;
         } else {
             dir = argv[i];
         }
     }
 
-    if (tree) {
-        display_tree(dir);
-    } else {
-        print_normal(dir);
-    }
+    std::vector<std::string> patterns;
+    if (ignore)
+        patterns = load_patterns(dir);
 
+    if (tree) {
+        display_tree(dir, patterns);
+    } else {
+        print_normal(dir, patterns);
+    }
 
     return 0;
 }

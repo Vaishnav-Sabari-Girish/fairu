@@ -1,3 +1,4 @@
 .ccls-cache
 build/
 nob
+compile_commands.json
