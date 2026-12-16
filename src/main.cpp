@@ -1,3 +1,4 @@
+#include <iostream>
 #include <cctype>
 #include <cstddef>
 #include <cstdio>
@@ -125,10 +126,10 @@ int main(int argc, char *argv[])
 
         return 0;
     } catch (const std::exception &e) {
-        std::println(stderr, "Error: {}", e.what());
+        std::cerr << "Error: " << e.what() << '\n';
         return 1;
     } catch (...) {
-        std::println(stderr, "Unknown Error");
+        std::cerr << "Unknown error\n";
         return 1;
     }
 }
