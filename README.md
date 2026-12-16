@@ -53,6 +53,9 @@ To check it's version
 
 ### Build using `zig`
 
+> [!NOTE]
+> Minimum `zig` version is 0.15.2
+
 You can also build from source using the `zig c++` command. `nob.c`
 automatically uses `zig c++` if your `clang` or `gcc` version does not support
 C++23.
