@@ -36,6 +36,14 @@ if has_staged $CXX_ALL; then
   staged_z $CXX_ALL | xargs -0 git add
 fi
 
+# --- Generate compile_commands.json using bear
+if ! command -v bear >/dev/null 2>&1; then
+  echo "bear not installed. Install it"
+  exit 1
+fi
+bear -- ./nob
+mv compile_commands.json build/
+
 # --- Linting (clang-tidy) --------------------------------------------------
 # shellcheck disable=SC2086
 if has_staged $CXX_SRC; then

@@ -1,5 +1,7 @@
 #include <cctype>
 #include <cstddef>
+#include <cstdio>
+#include <exception>
 #include <filesystem>
 #include <algorithm>
 #include <fstream>
@@ -93,32 +95,40 @@ void print_normal(const fs::path &path, const std::vector<std::string> &patterns
 
 int main(int argc, char *argv[])
 {
-    fs::path dir = ".";
-    bool tree = false, ignore = true;
-    for (int i = 1; i < argc; ++i) {
-        std::string_view arg = argv[i];
-        if (arg == "--version" || arg == "-v") {
-            std::println("fairu version: {}", FAIRU_VERSION);
-            return 0;
+    try {
+        fs::path dir = ".";
+        bool tree = false, ignore = true;
+        for (int i = 1; i < argc; ++i) {
+            std::string_view arg = argv[i];
+            if (arg == "--version" || arg == "-v") {
+                std::println("fairu version: {}", FAIRU_VERSION);
+                return 0;
+            }
+            if (arg == "--tree" || arg == "-t") {
+                tree = true;
+            } else if (arg == "--all" || arg == "-a") {
+                ignore = false;
+            } else {
+                dir = argv[i];
+            }
         }
-        if (arg == "--tree" || arg == "-t") {
-            tree = true;
-        } else if (arg == "--all" || arg == "-a") {
-            ignore = false;
+
+        std::vector<std::string> patterns;
+        if (ignore)
+            patterns = load_patterns(dir);
+
+        if (tree) {
+            display_tree(dir, patterns);
         } else {
-            dir = argv[i];
+            print_normal(dir, patterns);
         }
+
+        return 0;
+    } catch (const std::exception &e) {
+        std::println(stderr, "Error: {}", e.what());
+        return 1;
+    } catch (...) {
+        std::println(stderr, "Unknown Error");
+        return 1;
     }
-
-    std::vector<std::string> patterns;
-    if (ignore)
-        patterns = load_patterns(dir);
-
-    if (tree) {
-        display_tree(dir, patterns);
-    } else {
-        print_normal(dir, patterns);
-    }
-
-    return 0;
 }
