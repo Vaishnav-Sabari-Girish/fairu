@@ -18,6 +18,32 @@
 
 namespace fs = std::filesystem;
 
+std::string show_permissions(const fs::file_status &st)
+{
+    std::string result;
+    if (fs::is_directory(st)) {
+        result.push_back('d');
+    } else if (fs::is_symlink(st)) {
+        result.push_back('l');
+    } else {
+        result.push_back('-');
+    }
+    auto show = [&](char op, fs::perms perm) {
+        result.push_back(fs::perms::none == (perm & st.permissions()) ? '-' : op);
+    };
+
+    show('r', fs::perms::owner_read);
+    show('w', fs::perms::owner_write);
+    show('x', fs::perms::owner_exec);
+    show('r', fs::perms::group_read);
+    show('w', fs::perms::group_write);
+    show('x', fs::perms::group_exec);
+    show('r', fs::perms::others_read);
+    show('w', fs::perms::others_write);
+    show('x', fs::perms::others_exec);
+    return result;
+}
+
 void register_help()
 {
     help_add_flag("--all", "-a", "Show all files (Including ignored ones)");
@@ -56,7 +82,7 @@ std::vector<std::string> load_patterns(const fs::path &root)
     return patterns;
 }
 
-void display_tree(const fs::path &path, const std::vector<std::string> &patterns)
+void display_tree(const fs::path &path, const std::vector<std::string> &patterns, bool long_format)
 {
     std::error_code ec;
     auto it = fs::recursive_directory_iterator(path, fs::directory_options::skip_permission_denied, ec);
@@ -71,7 +97,8 @@ void display_tree(const fs::path &path, const std::vector<std::string> &patterns
         }
 
         std::string indent(static_cast<std::size_t>(it.depth()) * 4, ' ');
-        std::println("{}{}", indent, it->path().filename().string());
+        std::string perms = long_format ? show_permissions(fs::symlink_status(it->path(), ec)) + " " : "";
+        std::println("{}{}{}", perms, indent, it->path().filename().string());
         it.increment(ec);
         if (ec)
             break;
@@ -83,7 +110,7 @@ void display_tree(const fs::path &path, const std::vector<std::string> &patterns
     }
 }
 
-void print_normal(const fs::path &path, const std::vector<std::string> &patterns)
+void print_normal(const fs::path &path, const std::vector<std::string> &patterns, bool long_format)
 {
     std::error_code ec;
     std::vector<fs::path> paths;
@@ -102,7 +129,14 @@ void print_normal(const fs::path &path, const std::vector<std::string> &patterns
     std::ranges::sort(paths);
 
     for (const auto &p : paths) {
-        std::println("{}", p.filename().string());
+        std::string perms = long_format ? show_permissions(fs::symlink_status(p, ec)) + " " : "";
+        std::println("{}{}", perms, p.filename().string());
+        if (ec)
+            break;
+    }
+    if (ec) {
+        std::println("Error: {}", ec.message());
+        return;
     }
 }
 
@@ -110,10 +144,17 @@ int main(int argc, char *argv[])
 {
     try {
         fs::path dir = ".";
+
         register_help();
 
         if (help_parse(argc, argv) != 0)
             return 1;
+
+        for (int i = 1; i < argc; i++) {
+            if (*argv[i] == '-')
+                continue;
+            dir = argv[i];
+        }
 
         if (help_was_called("--version") || help_was_called("-v")) {
             std::println("fairu version: {}", FAIRU_VERSION);
@@ -130,9 +171,10 @@ int main(int argc, char *argv[])
             patterns = load_patterns(dir);
 
         if (tree) {
-            display_tree(dir, patterns);
+            display_tree(dir, patterns, long_format);
+
         } else {
-            print_normal(dir, patterns);
+            print_normal(dir, patterns, long_format);
         }
 
         return 0;
