@@ -3,8 +3,6 @@ set -e
 # Ensure the script runs from the repository root
 cd "$(git rev-parse --show-toplevel)"
 
-command clang nob.c -o nob
-
 # Staged files (added/copied/modified/renamed) matching the given pathspecs.
 # staged_z: NUL-separated, safe for xargs -0. has_staged: true if any match.
 staged_z() {
@@ -38,17 +36,17 @@ if has_staged $CXX_ALL; then
   staged_z $CXX_ALL | xargs -0 git add
 fi
 
-# --- Generate compile_commands.json using bear
-if ! command -v bear >/dev/null 2>&1; then
-  echo "bear not installed. Install it"
-  exit 1
-fi
-bear -- ./nob
-mv compile_commands.json build/
-
 # --- Linting (clang-tidy) --------------------------------------------------
 # shellcheck disable=SC2086
 if has_staged $CXX_SRC; then
+  command clang nob.c -o nob
+  # --- Generate compile_commands.json using bear
+  if ! command -v bear >/dev/null 2>&1; then
+    echo "bear not installed. Install it"
+    exit 1
+  fi
+  bear -- ./nob
+  mv compile_commands.json build/
   echo "Running clang-tidy..."
   if [ ! -f build/compile_commands.json ]; then
     echo "error: build/compile_commands.json missing."
