@@ -65,3 +65,15 @@ zig cc nob.c -o nob    # If you think nob will work (Optional step)
 
 zig c++ -std=c++23 -Wall -Wextra -o build/fairu src/main.cpp # Builds directly without nob
 ```
+
+## ROADMAP
+
+- [x] Display directories and files in current directory
+- [x] Display directories and files in a path which is give as an argument
+- [x] Display in basic `tree` format
+- [x] Follow `.gitignore`, so ignored files will not be shown unless `--all` or
+      `-a` is passed.
+- [x] Create a `--help` output.
+- [x] Long form (Show file permissions and type)
+- [ ] Add lines to the tree output
+- [ ] TUI (Similar working to [`yazi`](https://github.com/sxyazi/yazi))
