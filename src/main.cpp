@@ -7,14 +7,26 @@
 #include <algorithm>
 #include <fstream>
 #include <string>
-#include <string_view>
 #include <system_error>
 #include <vector>
 #include <print>
 #include "version.hpp"
 #include <fnmatch.h>
 
+#define HELP_IMPLEMENTATION
+#include "help.h"
+
 namespace fs = std::filesystem;
+
+void register_help()
+{
+    help_add_flag("--all", "-a", "Show all files (Including ignored ones)");
+    help_add_flag("--tree", "-t", "Show the output as a tree");
+    help_add_flag("--long", "-l", "Show the output in long form (With permissions)");
+    help_add_flag("--human", "-H", "Show the output in human readable format");
+    help_add_flag("--version", "-v", "Show Version");
+    help_add_flag("--help", "-h", "Show this help");
+}
 
 bool is_ignored(const std::string &name, const std::vector<std::string> &patterns)
 {
@@ -98,21 +110,20 @@ int main(int argc, char *argv[])
 {
     try {
         fs::path dir = ".";
-        bool tree = false, ignore = true;
-        for (int i = 1; i < argc; ++i) {
-            std::string_view arg = argv[i];
-            if (arg == "--version" || arg == "-v") {
-                std::println("fairu version: {}", FAIRU_VERSION);
-                return 0;
-            }
-            if (arg == "--tree" || arg == "-t") {
-                tree = true;
-            } else if (arg == "--all" || arg == "-a") {
-                ignore = false;
-            } else {
-                dir = argv[i];
-            }
+        register_help();
+
+        if (help_parse(argc, argv) != 0)
+            return 1;
+
+        if (help_was_called("--version") || help_was_called("-v")) {
+            std::println("fairu version: {}", FAIRU_VERSION);
+            return 0;
         }
+
+        bool tree = help_was_called("--tree") || help_was_called("-t");
+        bool ignore = !(help_was_called("--all") || help_was_called("-a"));
+        bool long_format = help_was_called("--long") || help_was_called("-l");
+        bool human = help_was_called("--human") || help_was_called("-H");
 
         std::vector<std::string> patterns;
         if (ignore)
