@@ -25,6 +25,8 @@ std::string show_permissions(const fs::file_status &st)
         result.push_back('d');
     } else if (fs::is_symlink(st)) {
         result.push_back('l');
+    } else if (fs::is_regular_file(st)) {
+        result.push_back('.');
     } else {
         result.push_back('-');
     }
