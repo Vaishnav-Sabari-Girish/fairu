@@ -187,40 +187,82 @@ int help_parse(int argc, char **argv)
         }
 
         /* Handle --option=value */
-        const char *eq = strchr(arg, '=');
-        char name_buf[128];
-        const char *value = NULL;
+        if (arg[1] == '-') {
+            const char *eq = strchr(arg, '=');
+            char name_buf[128];
+            const char *value = NULL;
 
-        if (eq) {
-            size_t len = (size_t)(eq - arg);
-            if (len >= sizeof name_buf)
-                len = sizeof name_buf - 1;
-            memcpy(name_buf, arg, len);
-            name_buf[len] = '\0';
-            arg = name_buf;
-            value = eq + 1;
-        }
-
-        help_entry *e = help_find(arg);
-        if (!e) {
-            fprintf(stderr, "Unknown option: %s\n\n", argv[i]);
-            help_print(argv[0], NULL);
-            return 1;
-        }
-
-        e->called = true;
-
-        if (e->kind == HELP_KIND_OPTION) {
-            if (value) {
-                e->value = help_strdup(value);
-            } else {
-                if (i + 1 >= argc) {
-                    fprintf(stderr, "Option %s requires a value\n\n", arg);
-                    help_print(argv[0], NULL);
-                    return 1;
-                }
-                e->value = help_strdup(argv[++i]);
+            if (eq) {
+                size_t len = (size_t)(eq - arg);
+                if (len >= sizeof name_buf)
+                    len = sizeof name_buf - 1;
+                memcpy(name_buf, arg, len);
+                name_buf[len] = '\0';
+                arg = name_buf;
+                value = eq + 1;
             }
+
+            help_entry *e = help_find(arg);
+            if (!e) {
+                fprintf(stderr, "Unknown option: %s\n\n", argv[i]);
+                help_print(argv[0], NULL);
+                return 1;
+            }
+
+            e->called = true;
+
+            if (e->kind == HELP_KIND_OPTION) {
+                if (value) {
+                    e->value = help_strdup(value);
+                } else {
+                    if (i + 1 >= argc) {
+                        fprintf(stderr, "Option %s requires a value\n\n", arg);
+                        help_print(argv[0], NULL);
+                        return 1;
+                    }
+                    e->value = help_strdup(argv[++i]);
+                }
+            }
+            continue;
+        }
+
+        /* ---- short option(s) (-a / -laH / -fvalue / -f value) ---- */
+        /* arg[0] == '-', arg[1] != '-' */
+
+        /* single dash alone is not an option */
+        if (arg[1] == '\0')
+            continue;
+
+        for (const char *p = arg + 1; *p; ++p) {
+            char short_name[3] = {'-', *p, '\0'};
+
+            help_entry *e = help_find(short_name);
+            if (!e) {
+                fprintf(stderr, "Unknown option: -%c\n\n", *p);
+                help_print(argv[0], NULL);
+                return 1;
+            }
+
+            e->called = true;
+
+            if (e->kind == HELP_KIND_OPTION) {
+                /* value may be the rest of this cluster or the next argv */
+                if (p[1] != '\0') {
+                    /* -fVALUE */
+                    e->value = help_strdup(p + 1);
+                    break; /* rest of cluster consumed as value */
+                } else {
+                    /* -f VALUE  (or -laf VALUE) */
+                    if (i + 1 >= argc) {
+                        fprintf(stderr, "Option -%c requires a value\n\n", *p);
+                        help_print(argv[0], NULL);
+                        return 1;
+                    }
+                    e->value = help_strdup(argv[++i]);
+                    break; /* finished this argv token */
+                }
+            }
+            /* FLAG: just keep going through the cluster */
         }
     }
 
