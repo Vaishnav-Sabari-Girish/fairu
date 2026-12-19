@@ -75,7 +75,7 @@ typedef enum {
     HELP_KIND_FLAG, /* boolean flag */
     HELP_KIND_OPTION, /* takes a value */
     HELP_KIND_COMMAND, /* Positional subcommand */
-    HELP_KIND_TEXT /* takes text */
+    HELP_KIND_TEXT, /* takes text */
 } help_kind;
 
 typedef struct {
@@ -148,7 +148,7 @@ void help_add_command(const char *heading, const char *name, const char *descrip
 
 void help_add_text(const char *heading, const char *text)
 {
-    help_add(heading, NULL, NULL, text, HELP_KIND_COMMAND);
+    help_add(heading, NULL, NULL, text, HELP_KIND_TEXT);
 }
 
 static help_entry *help_find(const char *name)
