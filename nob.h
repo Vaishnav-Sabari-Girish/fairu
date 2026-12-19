@@ -335,7 +335,7 @@ typedef struct {
 
 // nob_dir_entry_open() - open the directory entry for iteration.
 // RETURN:
-//   true  - Sucess.
+//   true  - Success.
 //   false - Error. I will be logged automatically with nob_log().
 NOBDEF bool nob_dir_entry_open(const char *dir_path, Nob_Dir_Entry *dir);
 // nob_dir_entry_next() - acquire the next file in the directory.

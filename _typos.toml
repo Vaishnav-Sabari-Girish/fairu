@@ -9,6 +9,7 @@ Grimoire = "Grimoire"
 Ser = "Ser"
 optin = "optin"
 laf = "laf"
+WHT = "WHT"
 
 [files]
-extend-exclude = ["CHANGELOG.md"]
+extend-exclude = ["CHANGELOG.md", "nob.h"]
