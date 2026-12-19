@@ -170,12 +170,12 @@ void print_long_entry(const fs::path &p, bool human, std::error_code &ec)
 
 void register_help()
 {
-    help_add_flag("--all", "-a", "Show all files (Including ignored ones)");
-    help_add_flag("--tree", "-t", "Show the output as a tree");
-    help_add_flag("--long", "-l", "Show the output in long form (With permissions)");
-    help_add_flag("--human", "-H", "Show the output in human readable format");
-    help_add_flag("--version", "-v", "Show Version");
-    help_add_flag("--help", "-h", "Show this help");
+    help_add_flag("Options", "--all", "-a", "Show all files (Including ignored ones)");
+    help_add_flag("Options", "--tree", "-t", "Show the output as a tree");
+    help_add_flag("Options", "--long", "-l", "Show the output in long form (With permissions)");
+    help_add_flag("Options", "--human", "-H", "Show the output in human readable format");
+    help_add_flag("Options", "--version", "-v", "Show Version");
+    help_add_flag("Options", "--help", "-h", "Show this help");
 }
 
 bool is_ignored(const std::string &name, const std::vector<std::string> &patterns)
